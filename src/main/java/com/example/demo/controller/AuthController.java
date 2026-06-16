@@ -28,5 +28,6 @@ public class AuthController {
             @RequestBody LoginRequest request) {
 
         return authService.login(request);
+        
     }
 }
