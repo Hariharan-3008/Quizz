@@ -6,4 +6,5 @@ import com.example.demo.entity.QuestionBatch;
 
 public interface QuestionBatchRepository
         extends JpaRepository<QuestionBatch, Long> {
+
 }

@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.QuestionBatchRequest;
@@ -31,4 +33,10 @@ public class QuestionBatchService {
 
         return repository.save(batch);
     }
+
+    public List<QuestionBatch> getAllBatches() {
+
+        return repository.findAll();
+    }
+
 }
