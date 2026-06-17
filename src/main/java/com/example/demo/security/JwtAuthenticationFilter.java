@@ -35,15 +35,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
+        System.out.println("URI = " + request.getRequestURI());
+
         String authHeader =
                 request.getHeader("Authorization");
+
+        System.out.println("AUTH HEADER = " + authHeader);
+        
 
         if (authHeader == null ||
                 !authHeader.startsWith("Bearer ")) {
 
+            System.out.println("NO TOKEN FOUND");
+
             filterChain.doFilter(request, response);
             return;
         }
+
+       
+    
 
         String token = authHeader.substring(7);
 

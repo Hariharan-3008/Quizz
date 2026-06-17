@@ -4,4 +4,7 @@ public enum RoomStatus {
     WAITING,
     ACTIVE,
     COMPLETED
+    
+    
+    
 }

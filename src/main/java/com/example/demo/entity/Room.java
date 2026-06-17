@@ -24,7 +24,7 @@ public class Room {
     private String roomName;
    @NotNull
     private Integer duration;
-    @NotBlank
+    @NotNull
     @Enumerated(EnumType.STRING)
     private RoomStatus status;
 
