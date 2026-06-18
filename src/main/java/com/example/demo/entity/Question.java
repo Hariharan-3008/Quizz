@@ -1,5 +1,7 @@
 package com.example.demo.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -146,6 +148,7 @@ public class Question {
 
 
 	@ManyToOne
-    @JoinColumn(name = "batch_id")
-    private QuestionBatch questionBatch;
+	@JoinColumn(name = "batch_id")
+	@JsonBackReference
+	private QuestionBatch questionBatch;
 }

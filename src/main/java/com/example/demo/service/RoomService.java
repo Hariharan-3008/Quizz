@@ -1,15 +1,25 @@
 package com.example.demo.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+
+import com.example.demo.dto.AnswerRequest;
+import com.example.demo.dto.LeaderboardResponse;
 import com.example.demo.dto.RoomRequest;
+import com.example.demo.entity.Question;
 import com.example.demo.entity.QuestionBatch;
+import com.example.demo.entity.QuizAnswer;
 import com.example.demo.entity.Room;
 import com.example.demo.entity.RoomParticipant;
 import com.example.demo.entity.User;
 import com.example.demo.enums.RoomStatus;
 import com.example.demo.repository.QuestionBatchRepository;
+import com.example.demo.repository.QuestionRepository;
+import com.example.demo.repository.QuizAnswerRepository;
 import com.example.demo.repository.RoomParticipantRepository;
 import com.example.demo.repository.RoomRepository;
+
 
 @Service
 	public class RoomService {
@@ -17,15 +27,21 @@ import com.example.demo.repository.RoomRepository;
 		private final RoomParticipantRepository participantRepository;
 	    private final RoomRepository roomRepository;
 	    private final QuestionBatchRepository batchRepository;
+	    private final QuestionRepository questionRepository;
+	    private final QuizAnswerRepository answerRepository;
 
 	    public RoomService(
 	            RoomRepository roomRepository,
 	            QuestionBatchRepository batchRepository,
-	            RoomParticipantRepository participantRepository) {
+	            RoomParticipantRepository participantRepository,
+	            QuestionRepository questionRepository,
+	            QuizAnswerRepository answerRepository) {
 
 	        this.roomRepository = roomRepository;
 	        this.batchRepository = batchRepository;
 	        this.participantRepository = participantRepository;
+	        this.questionRepository = questionRepository;
+	        this.answerRepository = answerRepository;
 	    }
 	    public Room createRoom(RoomRequest request) {
 
@@ -109,6 +125,103 @@ import com.example.demo.repository.RoomRepository;
 	        participantRepository.save(participant);
 
 	        return "Joined Successfully";
+	    }
+	    public List<Question> getQuestions(Long roomId) {
+
+	        Room room = roomRepository
+	                .findById(roomId)
+	                .orElseThrow();
+
+	        return room.getQuestionBatch()
+	                .getQuestions();
+	    }
+	    public String submitAnswer(
+	            Long roomId,
+	            AnswerRequest request,
+	            User user) {
+
+	        Room room =
+	                roomRepository.findById(roomId)
+	                        .orElseThrow();
+
+	        Question question =
+	                questionRepository.findById(
+	                        request.getQuestionId())
+	                        .orElseThrow();
+	        System.out.println("================================");
+	        System.out.println("DB Answer      = " + question.getCorrectAnswer());
+	        System.out.println("User Answer    = " + request.getSelectedAnswer());
+	        System.out.println("Equal Result   = " +
+	                question.getCorrectAnswer()
+	                        .equalsIgnoreCase(
+	                                request.getSelectedAnswer()));
+	        System.out.println("================================");
+	        boolean alreadyAnswered =
+	                answerRepository
+	                        .findByRoomAndUserAndQuestion(
+	                                room,
+	                                user,
+	                                question)
+	                        .isPresent();
+
+	        if(alreadyAnswered) {
+	            return "Already Answered";
+	        }
+
+	        boolean correct =
+	                question.getCorrectAnswer()
+	                        .equalsIgnoreCase(
+	                                request.getSelectedAnswer());
+
+	        QuizAnswer answer =
+	                new QuizAnswer();
+
+	        answer.setRoom(room);
+	        answer.setUser(user);
+	        answer.setQuestion(question);
+	        answer.setSelectedAnswer(
+	                request.getSelectedAnswer());
+	        answer.setCorrect(correct);
+
+	        answerRepository.save(answer);
+
+	        if(correct) {
+
+	            RoomParticipant participant =
+	                    participantRepository
+	                            .findByRoomAndUser(
+	                                    room,
+	                                    user)
+	                            .orElseThrow();
+
+	            participant.setScore(
+	                    participant.getScore()
+	                            + question.getMarks());
+
+	            participantRepository.save(
+	                    participant);
+	        }
+
+	        return correct
+	                ? "Correct Answer"
+	                : "Wrong Answer";
+	    }
+	    public List<LeaderboardResponse> leaderboard(
+	            Long roomId) {
+
+	        Room room =
+	                roomRepository
+	                        .findById(roomId)
+	                        .orElseThrow();
+
+	        return participantRepository
+	                .findByRoomOrderByScoreDesc(room)
+	                .stream()
+	                .map(p -> new LeaderboardResponse(
+	                        p.getUser().getId(),
+	                        p.getUser().getName(),
+	                        p.getScore()))
+	                .toList();
 	    }
 	}
 

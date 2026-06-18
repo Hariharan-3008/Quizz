@@ -1,5 +1,9 @@
 package com.example.demo.entity;
 
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -45,6 +49,17 @@ public class QuestionBatch {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	@OneToMany(mappedBy = "questionBatch")
+	@JsonManagedReference
+	private List<Question> questions;
+	public List<Question> getQuestions() {
+		return questions;
+	}
+
+	public void setQuestions(List<Question> questions) {
+		this.questions = questions;
 	}
     
     

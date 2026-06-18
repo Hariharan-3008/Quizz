@@ -6,4 +6,5 @@ import com.example.demo.entity.Room;
 
 public interface RoomRepository
         extends JpaRepository<Room, Long> {
+
 }
