@@ -10,6 +10,7 @@ import com.example.demo.dto.AnswerRequest;
 import com.example.demo.dto.JoinByCodeRequest;
 import com.example.demo.dto.LeaderboardResponse;
 import com.example.demo.dto.LobbyResponse;
+import com.example.demo.dto.ResultResponse;
 import com.example.demo.dto.RoomRequest;
 import com.example.demo.dto.RoomResponse;
 import com.example.demo.entity.Question;
@@ -192,5 +193,11 @@ public class RoomController {
             @PathVariable String roomCode) {
 
         return roomService.getLobby(roomCode);
+    }
+    @GetMapping("/{roomCode}/results")
+    public List<ResultResponse> getResults(
+            @PathVariable String roomCode) {
+
+        return roomService.getResults(roomCode);
     }
 }

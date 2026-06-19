@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.example.demo.dto.AnswerRequest;
 import com.example.demo.dto.LeaderboardResponse;
 import com.example.demo.dto.LobbyResponse;
+import com.example.demo.dto.ResultResponse;
 import com.example.demo.dto.RoomRequest;
 import com.example.demo.dto.RoomResponse;
 import com.example.demo.entity.Question;
@@ -416,6 +418,33 @@ import com.example.demo.repository.RoomRepository;
 
 	        return response;
 	    }
-	    
+	    public List<ResultResponse> getResults(
+	            String roomCode) {
+
+	        Room room =
+	                roomRepository
+	                        .findByRoomCode(roomCode)
+	                        .orElseThrow();
+
+	        List<RoomParticipant> participants =
+	                participantRepository
+	                        .findByRoomOrderByScoreDesc(room);
+
+	        List<ResultResponse> results =
+	                new ArrayList<>();
+
+	        int rank = 1;
+
+	        for(RoomParticipant p : participants) {
+
+	            results.add(
+	                    new ResultResponse(
+	                            rank++,
+	                            p.getUser().getName(),
+	                            p.getScore()));
+	        }
+
+	        return results;
+	    }
 	}
 
