@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -33,6 +34,8 @@ import com.example.demo.repository.RoomRepository;
 	    private final QuestionBatchRepository batchRepository;
 	    private final QuestionRepository questionRepository;
 	    private final QuizAnswerRepository answerRepository;
+	    
+	    
 
 	    public RoomService(
 	            RoomRepository roomRepository,
@@ -77,8 +80,6 @@ import com.example.demo.repository.RoomRepository;
 	        room.setRoomCode(code);
 
 	        room.setCreatedBy(user);
-
-	        room.setRoomCode(generateRoomCode());
 	        
 
 
@@ -109,6 +110,13 @@ import com.example.demo.repository.RoomRepository;
 	    	        roomRepository
 	    	                .findByRoomCode(roomCode)
 	    	                .orElseThrow();
+	    	
+	    	LocalDateTime now = LocalDateTime.now();
+
+	    	room.setStartTime(now);
+
+	    	room.setEndTime(
+	    	        now.plusMinutes(room.getDuration()));
 
 		        if(user.getRole() == Role.ADMIN) {
 
@@ -125,6 +133,7 @@ import com.example.demo.repository.RoomRepository;
 
 		            room.setStatus(
 		                    RoomStatus.ACTIVE);
+		            
 
 		            return roomRepository.save(room);
 		        }
@@ -223,7 +232,7 @@ import com.example.demo.repository.RoomRepository;
 	            throw new RuntimeException(
 	                "Quiz has not started yet");
 	        }
-
+	        validateRoomTimer(room);
 	        return room.getQuestionBatch()
 	                .getQuestions();
 	    }
@@ -255,7 +264,8 @@ import com.example.demo.repository.RoomRepository;
 	                                user,
 	                                question)
 	                        .isPresent();
-
+	      
+	        validateRoomTimer(room);
 	        if(alreadyAnswered) {
 	            return "Already Answered";
 	        }
@@ -342,6 +352,19 @@ import com.example.demo.repository.RoomRepository;
 	                "ROOM FOUND = " + room.getId());
 
 	        return joinRoom(room.getRoomCode(), user);
+	    }
+	    private void validateRoomTimer(Room room) {
+
+	        if(room.getEndTime() != null &&
+	           LocalDateTime.now().isAfter(room.getEndTime())) {
+
+	            room.setStatus(RoomStatus.COMPLETED);
+
+	            roomRepository.save(room);
+
+	            throw new RuntimeException(
+	                    "Quiz Time Over");
+	        }
 	    }
 	    public RoomResponse convertToResponse(Room room) {
 

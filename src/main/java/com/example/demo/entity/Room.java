@@ -1,5 +1,7 @@
 package com.example.demo.entity;
 
+import java.time.LocalDateTime;
+
 import com.example.demo.enums.RoomStatus;
 
 import jakarta.persistence.*;
@@ -33,7 +35,28 @@ public class Room {
     @JoinColumn(name = "created_by")
     private User createdBy;
     
-    public String getRoomCode() {
+    private LocalDateTime startTime;
+
+    private LocalDateTime endTime;
+    
+    
+    public LocalDateTime getStartTime() {
+		return startTime;
+	}
+
+	public void setStartTime(LocalDateTime startTime) {
+		this.startTime = startTime;
+	}
+
+	public LocalDateTime getEndTime() {
+		return endTime;
+	}
+
+	public void setEndTime(LocalDateTime endTime) {
+		this.endTime = endTime;
+	}
+
+	public String getRoomCode() {
 		return roomCode;
 	}
 
