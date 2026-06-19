@@ -81,6 +81,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             System.out.println("TOKEN = " + token);
             System.out.println("EMAIL = " + email);
             System.out.println("AUTHENTICATION SET");
+            System.out.println("URI = " + request.getRequestURI());
+            System.out.println("AUTH HEADER = " + authHeader);
 
             SecurityContextHolder
                     .getContext()

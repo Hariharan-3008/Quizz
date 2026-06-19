@@ -2,6 +2,7 @@ package com.example.demo.entity;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.*;
@@ -53,6 +54,7 @@ public class QuestionBatch {
 
 	@OneToMany(mappedBy = "questionBatch")
 	@JsonManagedReference
+	@JsonIgnore
 	private List<Question> questions;
 	public List<Question> getQuestions() {
 		return questions;

@@ -27,9 +27,21 @@ public class Room {
     @NotNull
     @Enumerated(EnumType.STRING)
     private RoomStatus status;
-
+    @Column(unique = true)
+    private String roomCode;
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
     
-    public Long getId() {
+    public String getRoomCode() {
+		return roomCode;
+	}
+
+	public void setRoomCode(String roomCode) {
+		this.roomCode = roomCode;
+	}
+
+	public Long getId() {
 		return id;
 	}
 
@@ -81,7 +93,5 @@ public class Room {
     @JoinColumn(name = "batch_id")
     private QuestionBatch questionBatch;
 
-    @ManyToOne
-    @JoinColumn(name = "created_by")
-    private User createdBy;
+    
 }

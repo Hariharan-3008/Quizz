@@ -18,4 +18,6 @@ public interface RoomParticipantRepository
 
     List<RoomParticipant> findByRoomOrderByScoreDesc(
             Room room);
+
+    List<RoomParticipant> findByRoom(Room room);
 }

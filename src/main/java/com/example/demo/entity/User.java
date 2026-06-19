@@ -1,6 +1,8 @@
 package com.example.demo.entity;
 
 import com.example.demo.enums.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -28,8 +30,10 @@ public class User {
     private String email;
     
     @NotBlank
+    @JsonIgnore
     private String password;
 
+   
     @Enumerated(EnumType.STRING)
     private Role role;
 
